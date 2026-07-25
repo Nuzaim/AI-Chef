@@ -1,0 +1,12 @@
+[project]
+name = "personal-ai-chef"
+version = "0.1.0"
+requires-python = ">=3.10, <3.14.0"
+description = "An AI agent to help cook with the available ingredients."
+dependencies = [
+  "langchain>=1.3.10",
+  "tavily>=1.1.0",
+  "langchain-nvidia-ai-endpoints>=1.4.3",
+  "python-dotenv>=1.2.0",
+  "chainlit>=2.11.1",
+]
