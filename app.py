@@ -22,45 +22,22 @@ async def main(message: cl.Message):
     Returns:
         None.
     """
-    inputs = {"messages": [HumanMessage(content=message.content)]}
     config: RunnableConfig = {
         "configurable": {"thread_id": cl.context.session.thread_id}
     }
-
-    # Filter out image files using MIME type
     images = [file for file in message.elements if "image" in file.mime]
-
     if not images and not message.content:
         await cl.Message(content="No inputs or text messages received!!").send()
         return
+    if len(images)>1:
+        await cl.Message(content="Only first image is considered!").send()
     if images:
-        if len(images)>1:
-            await cl.Message(content="Only first image is considered.").send()
-        image = images[0]
-        # Access image metadata and file path
-        image_path = image.path
-        image_name = image.name
+        local_path = images[0].path
+        user_prompt = f"The user uploaded an image located at '{local_path}'. Request details: {message.content}"
+    else:
+        user_prompt = message.content
 
-        # You can add the image path to the inputs if your agent can handle it
-        # inputs["image_path"] = image_path
-        # TODO: handle image_paths in the agent.
-
-        with open(image_path, "rb") as img_file:
-            image_bytes = img_file.read()
-            image_b64 = base64.b64encode(image_bytes).decode("utf-8")
-
-        inputs["messages"].append(
-            HumanMessage(content=[
-                {
-                    "type": "image_url",
-                    "image_url": {
-                        "url": f"data:image/png;base64,{image_b64}"
-                    },
-                },
-            ])
-        )
-
-    # Call the tool
+    inputs = {"messages": [HumanMessage(content=user_prompt)]}
     res = agent.invoke(inputs, config)
 
     recipes = res["structured_response"].recipes
