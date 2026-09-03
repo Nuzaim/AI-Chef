@@ -1,6 +1,8 @@
+import asyncio
 import base64
+from pathlib import Path
 from dotenv import load_dotenv
-from tavily import TavilyClient
+from tavily import AsyncTavilyClient
 from pydantic import BaseModel, Field
 from typing import Dict, Any, List, Literal
 from langchain.tools import tool
@@ -13,13 +15,13 @@ from .models import model, image_model
 
 load_dotenv()
 
-tavily_client = TavilyClient()
+tavily_client = AsyncTavilyClient()
 
 @tool
-def web_search(query: str) -> Dict[str, Any]:
+async def web_search(query: str) -> Dict[str, Any]:
     """Search the web for information"""
 
-    return tavily_client.search(query)
+    return await tavily_client.search(query)
 
 image_system_prompt = """
 You are a precise computer vision assistant specialized in culinary analysis. Your sole task is to identify and list all edible food ingredients present in the image.
@@ -37,18 +39,17 @@ image_sub_agent = create_agent(
 )
 
 @tool("image_tool")
-def call_image_sub_agent(image_path: str):
+async def call_image_sub_agent(image_path: str):
     """Calls call image sub agent in order to get details from the given image"""
-    with open(image_path, "rb") as img_file:
-        image_bytes = img_file.read()
-        image_b64 = base64.b64encode(image_bytes).decode("utf-8")
+    image_bytes = await asyncio.to_thread(Path(image_path).read_bytes)
+    image_b64 = base64.b64encode(image_bytes).decode("utf-8")
     message = HumanMessage(content=[{
         "type": "image_url",
         "image_url": {
             "url": f"data:image/jpg;base64,{image_b64}"
         },
     }])
-    response = image_sub_agent.invoke({"messages": [message]})
+    response = await image_sub_agent.ainvoke({"messages": [message]})
     return response["messages"][-1].content
 
 system_prompt = """

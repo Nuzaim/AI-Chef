@@ -38,7 +38,7 @@ async def main(message: cl.Message):
         user_prompt = message.content
 
     inputs = {"messages": [HumanMessage(content=user_prompt)]}
-    res = agent.invoke(inputs, config)
+    res = await agent.ainvoke(inputs, config)
 
     recipes = res["structured_response"].recipes
     response_message = "\n\n".join([r.to_text() for r in recipes])
