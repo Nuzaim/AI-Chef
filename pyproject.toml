@@ -9,4 +9,8 @@ dependencies = [
   "langchain-nvidia-ai-endpoints>=1.4.3",
   "python-dotenv>=1.2.0",
   "chainlit>=2.11.1",
+  "asyncpg>=0.30.0",
+  "psycopg[binary]>=3.2.0",
+  "langgraph-checkpoint-postgres>=2.0.0",
+  "boto3>=1.35.0",
 ]

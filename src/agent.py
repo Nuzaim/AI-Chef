@@ -8,7 +8,6 @@ from typing import Dict, Any, List, Literal
 from langchain.tools import tool
 from langchain.agents import create_agent
 from langchain.messages import HumanMessage
-from langgraph.checkpoint.memory import InMemorySaver  
 
 from .models import model, image_model
 
@@ -20,7 +19,6 @@ tavily_client = AsyncTavilyClient()
 @tool
 async def web_search(query: str) -> Dict[str, Any]:
     """Search the web for information"""
-
     return await tavily_client.search(query)
 
 image_system_prompt = """
@@ -131,10 +129,12 @@ class Recipe(BaseModel):
 class RecipeListResponse(BaseModel):
     recipes: List[Recipe] = Field(description="List of generated recipes matching the required schema")
 
-agent = create_agent(
-    model=model,
-    tools=[web_search, call_image_sub_agent],
-    checkpointer = InMemorySaver(),
-    system_prompt=system_prompt,
-    response_format=RecipeListResponse
-)
+def build_agent(checkpointer):
+    """Create an agent bound to the durable conversation checkpointer."""
+    return create_agent(
+        model=model,
+        tools=[web_search, call_image_sub_agent],
+        checkpointer=checkpointer,
+        system_prompt=system_prompt,
+        response_format=RecipeListResponse,
+    )

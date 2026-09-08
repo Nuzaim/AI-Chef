@@ -1,0 +1,12 @@
+{
+  "Rules": [
+    {
+      "ID": "expire-chat-uploads",
+      "Filter": {"Prefix": "chat-uploads/"},
+      "Status": "Enabled",
+      "Expiration": {"Days": 7},
+      "NoncurrentVersionExpiration": {"NoncurrentDays": 7},
+      "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 1}
+    }
+  ]
+}
